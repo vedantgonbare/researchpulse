@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { apiRequest } from "../../api/client";
 import { PageShell } from "../../components/PageShell";
+import { Link } from "react-router-dom";
 
 export default function ProfessorAssignments() {
   const { token } = useAuth();
@@ -150,16 +151,21 @@ export default function ProfessorAssignments() {
           {assignments.map((a) => {
             const student = studentById[a.student_id];
             return (
-              <li key={a.id} className="bg-brand-surface rounded-xl p-4 shadow-sm">
-                <div className="flex justify-between items-start">
-                  <span className="font-medium">{a.title}</span>
-                  <span className="text-brand-text-muted text-sm">
-                    {student ? student.username : `Student #${a.student_id}`}
-                  </span>
-                </div>
-                {a.description && (
-                  <p className="text-brand-text-muted text-sm mt-1">{a.description}</p>
-                )}
+              <li key={a.id}>
+                <Link
+                  to={`/professor/assignments/${a.id}`}
+                  className="block bg-brand-surface rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow"
+                >
+                  <div className="flex justify-between items-start">
+                    <span className="font-medium">{a.title}</span>
+                    <span className="text-brand-text-muted text-sm">
+                      {student ? student.username : `Student #${a.student_id}`}
+                    </span>
+                  </div>
+                  {a.description && (
+                    <p className="text-brand-text-muted text-sm mt-1">{a.description}</p>
+                  )}
+                </Link>
               </li>
             );
           })}
