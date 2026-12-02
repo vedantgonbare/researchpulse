@@ -14,6 +14,11 @@ export default function SubmissionReview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [score, setScore] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [submittingGrade, setSubmittingGrade] = useState(false);
+  const [gradeError, setGradeError] = useState(null);
+
   useEffect(() => {
     async function fetchAll() {
       try {
@@ -36,6 +41,28 @@ export default function SubmissionReview() {
     }
     fetchAll();
   }, [id, token]);
+
+  async function handleGrade(e) {
+    e.preventDefault();
+    setSubmittingGrade(true);
+    setGradeError(null);
+
+    try {
+      const newGrade = await apiRequest(`/submissions/${id}/grade`, {
+        method: "POST",
+        token,
+        body: {
+          score: Number(score),
+          feedback: feedback || null,
+        },
+      });
+      setGrade(newGrade);
+    } catch (err) {
+      setGradeError(err.message || "Could not submit grade.");
+    } finally {
+      setSubmittingGrade(false);
+    }
+  }
 
   if (loading) {
     return <PageShell><p className="text-brand-text-muted">Loading submission…</p></PageShell>;
@@ -78,7 +105,33 @@ export default function SubmissionReview() {
           {grade.feedback && <p className="text-brand-text-muted mt-2">{grade.feedback}</p>}
         </div>
       ) : (
-        <p className="text-brand-text-muted">Not graded yet.</p>
+        <form onSubmit={handleGrade} className="flex flex-col gap-4 max-w-md">
+          <input
+            type="number"
+            required
+            min="0"
+            max="100"
+            value={score}
+            onChange={(e) => setScore(e.target.value)}
+            placeholder="Score (0–100)"
+            className="rounded-xl border border-brand-border px-4 py-2 bg-brand-field"
+          />
+          <textarea
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            placeholder="Feedback (optional)"
+            rows={4}
+            className="rounded-xl border border-brand-border px-4 py-2 bg-brand-field"
+          />
+          <button
+            type="submit"
+            disabled={submittingGrade}
+            className="rounded-xl bg-brand-blue text-white px-4 py-2 disabled:opacity-50 self-start"
+          >
+            {submittingGrade ? "Submitting…" : "Submit grade"}
+          </button>
+          {gradeError && <p className="text-red-600">{gradeError}</p>}
+        </form>
       )}
     </PageShell>
   );
