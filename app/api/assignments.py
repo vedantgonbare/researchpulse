@@ -11,7 +11,6 @@ from app.schemas.submission import SubmissionCreate, SubmissionResponse
 
 router = APIRouter(prefix="/assignments", tags=["Assignments"])
 
-
 @router.post("/", response_model=AssignmentResponse, dependencies=[Depends(require_role(UserRole.professor))])
 def create_assignment(
     payload: AssignmentCreate,
