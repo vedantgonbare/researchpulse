@@ -707,3 +707,89 @@ Castles were rarely meant to stand alone forever; they were regional anchors for
 In reality, the biggest threat to both sides was almost always **dysentery, typhus, and logistical failure**. 
 
 Besieging an army required putting tens of thousands of men and horses in an unsanitary, muddy camp for months. Historically, **more sieges were broken because the besieging army succumbed to disease and ran out of food** than because the castle defenders sallied out and defeated them in open combat. Thus, the ultimate medieval siege strategy was often endurance: whoever ran out of supplies or became sick first lost.",,0,518.09,2026-11-15T15:56:30.029308+00:00
+q2,How do transformer-based language models get pre-trained?,baseline,"Pre-training is the most computationally expensive and foundational phase of building a transformer-based Large Language Model (LLM). During this phase, the model learns grammar, world knowledge, reasoning capabilities, and context from massive amounts of unlabeled text through **self-supervised learning**.
+
+Here is the step-by-step breakdown of how the pre-training process works:
+
+---
+
+### 1. Data Collection and Curation
+A model is only as good as its data. Pre-training modern LLMs (like Llama 3 or GPT-4) requires **trillions of tokens** (words or sub-words).
+
+* **Sources:** Web crawls (e.g., Common Crawl), digitized books, Wikipedia, academic papers (arXiv), and code repositories (GitHub).
+* **Cleaning and Quality Filtering:** Heuristics and smaller ML classifiers are used to filter out spam, machine-translated text, and toxic content.
+* **Deduplication:** Repeated text is aggressively removed. Training on duplicated data leads to memorization and degrades reasoning capabilities.
+
+---
+
+### 2. Tokenization
+Transformers do not read raw strings of text; they process numbers. A **tokenizer** breaks raw text into chunks called tokens (words, parts of words, or punctuation marks).
+
+* **Algorithm:** Most modern models use **Byte-Pair Encoding (BPE)** or **WordPiece**.
+* **Vocabulary:** The tokenizer uses a fixed vocabulary (typically 32,000 to 128,000 tokens). Each unique token is assigned an integer ID.
+* *Example:* The word `""unhappiness""` might be split into tokens `[""un"", ""happi"", ""ness""]` $\rightarrow$ `[345, 9812, 441]`.
+
+---
+
+### 3. The Pre-training Objective
+Pre-training is **self-supervised**, meaning humans do not need to label the data. The text itself provides both the input and the target.
+
+There are two primary paradigms, though modern generative models almost exclusively use the first:
+
+#### A. Causal Language Modeling (CLM) / Autoregressive (e.g., GPT, Llama)
+The model is given a sequence of tokens and must **predict the very next token**. 
+* **Input:** `""The cat sat on the""`
+* **Target:** `""mat""`
+* The model utilizes a **causal mask** (an attention mask) that prevents it from ""looking ahead"" at future tokens. It must predict token $T_{n}$ strictly based on tokens $T_{1}$ through $T_{n-1}$.
+
+#### B. Masked Language Modeling (MLM) (e.g., BERT)
+Mainly used for encoder-only models. Random words in a sentence are hidden (masked), and the model must guess the missing words using both left and right context.
+* **Input:** `""The [MASK] sat on the mat.""`
+* **Target:** `""cat""`
+
+---
+
+### 4. The Training Loop (How it learns)
+
+Once the data and objective are established, the model undergoes billions of iterations through the following loop:
+
+1. **Embedding Layer:** Input token IDs are converted into dense mathematical vectors. Positional encodings (such as **RoPE**—Rotary Position Embeddings) are added so the model understands word order.
+2. **Forward Pass:** The vectors pass through dozens of stacked Transformer blocks.
+   * **Self-Attention:** Tokens ""talk"" to one another to understand context (e.g., connecting the pronoun *""it""* to the noun *""bank""* earlier in the sentence).
+   * **Feed-Forward Networks (FFN):** Layers that process and store factual associations.
+3. **Logits and Softmax:** The final layer outputs a probability distribution (logits) across the entire vocabulary for what the next token should be.
+4. **Loss Calculation:** The model's prediction is compared to the actual next token using **Cross-Entropy Loss**. If the correct word was ""mat,"" but the model assigned it a 1% probability, the loss is high.
+5. **Backpropagation:** Gradients are calculated via backpropagation, moving backward through the billions of parameters.
+6. **Optimizer Step:** An optimizer (almost universally **AdamW**) updates the model weights to minimize the loss.
+
+---
+
+### 5. Training Dynamics and Hyperparameters
+Training an LLM requires careful tuning to prevent the model from diverging (where loss suddenly spikes to infinity and the run fails):
+
+* **Learning Rate Schedules:** Typically starts with a short ""warmup"" (gradually increasing the learning rate), followed by a **Cosine Decay** schedule where the learning rate slowly decreases over the course of training.
+* **Mixed-Precision Training:** Models are trained using 16-bit floating-point formats (FP16 or **BF16**) or 8-bit formats (FP8) rather than full 32-bit (FP32). This halves memory requirements and drastically speeds up computation.
+
+---
+
+### 6. Distributed Systems and Hardware
+Pre-training a modern frontier model is an engineering marvel involving thousands of interconnected GPUs (like Nvidia H100s) running continuously for weeks or months. 
+
+Because an LLM's weights, gradients, and optimizer states cannot fit onto a single GPU, engineers use advanced parallel computing techniques:
+* **Data Parallelism (e.g., FSDP / ZeRO):** Splitting data across GPUs while sharding model states.
+* **Tensor Parallelism:** Splitting individual matrix multiplications within a single layer across multiple GPUs.
+* **Pipeline Parallelism:** Splitting different layers of the model across different GPUs.
+
+---
+
+### The Result: A ""Base Model""
+When pre-training finishes, the result is a **Base Model** (or Foundation Model). 
+
+A base model is essentially a ""fancy autocomplete."" If you prompt it with *""How do I bake a cake?""*, it might not give you an answer; instead, it might append *""Chapter 2: How to make frosting""* because it thinks it is completing a cookbook index.
+
+To turn this raw knowledge base into a helpful chatbot (like ChatGPT or Claude), it must undergo **Post-Training**, which includes **Supervised Fine-Tuning (SFT)** and **Reinforcement Learning from Human Feedback (RLHF)**.",,0,654.93,2026-11-16T07:10:37.298393+00:00
+q9,How does federated learning train models without centralizing user data?,rag,"Based on Paper 1, federated learning avoids centralizing user data by:
+
+1. **Keeping data on local devices:** It leaves the training data distributed on the mobile devices rather than logging it to a data center.
+2. **Aggregating local updates:** It learns a shared model by computing updates locally on the devices and then aggregating those locally-computed updates. 
+3. **Iterative model averaging:** It implements this decentralized approach using a practical method based on iterative model averaging.","Communication-Efficient Learning of Deep Networks from Decentralized Data; Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour; Recursive Multi-Agent Systems; A Unified Approach to Interpreting Model Predictions; Learning Active Subspaces and Discovering Important Features with Gaussian Radial Basis Functions Neural Networks",5,333.45,2026-11-16T07:16:11.102716+00:00
