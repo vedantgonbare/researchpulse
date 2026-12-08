@@ -18,6 +18,7 @@ class DisputeResolve(BaseModel):
 class DisputeResponse(BaseModel):
     id: int
     grade_id: int
+    submission_id: int
     reason: str
     status: DisputeStatus
     resolution_note: Optional[str]

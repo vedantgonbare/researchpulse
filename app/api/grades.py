@@ -14,7 +14,6 @@ from app.schemas.grade_dispute import DisputeCreate, DisputeResolve, DisputeResp
 
 router = APIRouter(tags=["Grading"])
 
-
 @router.post(
     "/submissions/{submission_id}/grade",
     response_model=GradeResponse,
@@ -92,7 +91,17 @@ def dispute_grade(
     db.add(dispute)
     db.commit()
     db.refresh(dispute)
-    return dispute
+    return {
+        "id": dispute.id,
+        "grade_id": dispute.grade_id,
+        "submission_id": submission_id,
+        "reason": dispute.reason,
+        "status": dispute.status,
+        "resolution_note": dispute.resolution_note,
+        "new_grade_id": dispute.new_grade_id,
+        "created_at": dispute.created_at,
+        "resolved_at": dispute.resolved_at,
+    }
 
 
 @router.post(
@@ -141,4 +150,54 @@ def resolve_dispute(
 
     db.commit()
     db.refresh(dispute)
-    return dispute
+    return {
+        "id": dispute.id,
+        "grade_id": dispute.grade_id,
+        "submission_id": dispute.grade.submission_id,
+        "reason": dispute.reason,
+        "status": dispute.status,
+        "resolution_note": dispute.resolution_note,
+        "new_grade_id": dispute.new_grade_id,
+        "created_at": dispute.created_at,
+        "resolved_at": dispute.resolved_at,
+    }
+
+
+
+@router.get(
+    "/disputes",
+    response_model=list[DisputeResponse],
+    dependencies=[Depends(require_role(UserRole.professor))],
+)
+def list_my_disputes(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Lists disputes on grades this professor issued, scoped the same
+    ownership-filtered-in-the-query way as every other route here.
+    Defaults to open disputes only — resolved ones aren't the professor's
+    action item anymore, so they don't clutter the working list.
+    """
+    disputes = (
+        db.query(GradeDispute)
+        .join(Grade, GradeDispute.grade_id == Grade.id)
+        .join(Submission, Grade.submission_id == Submission.id)
+        .join(Assignment, Submission.assignment_id == Assignment.id)
+        .filter(Assignment.professor_id == current_user.id, GradeDispute.status == DisputeStatus.open)
+        .all()
+    )
+    return [
+        {
+            "id": d.id,
+            "grade_id": d.grade_id,
+            "submission_id": d.grade.submission_id,
+            "reason": d.reason,
+            "status": d.status,
+            "resolution_note": d.resolution_note,
+            "new_grade_id": d.new_grade_id,
+            "created_at": d.created_at,
+            "resolved_at": d.resolved_at,
+        }
+        for d in disputes
+    ]
