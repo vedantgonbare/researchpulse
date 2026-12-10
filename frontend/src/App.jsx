@@ -13,6 +13,7 @@ import { useAuth } from "./context/AuthContext";
 import { getDefaultRouteForRole } from "./utils/roleRoutes";
 import AssignmentDetail from "./pages/professor/AssignmentDetail";
 import SubmissionReview from "./pages/professor/SubmissionReview";
+import ProfessorDisputes from "./pages/professor/ProfessorDisputes";
 
 function CatchAll() {
   const { user } = useAuth();
@@ -97,6 +98,14 @@ function App() {
         element={
           <ProtectedRoute requiredRole= "professor">
             <SubmissionReview/>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/professor/disputes"
+        element={
+          <ProtectedRoute requiredRole="professor">
+            <ProfessorDisputes />
           </ProtectedRoute>
         }
       />

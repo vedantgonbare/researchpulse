@@ -20,6 +20,7 @@ const studentNavItems = [
 const professorNavItems = [
   { to: "/professor/dashboard", label: "My Students", icon: LibraryIcon },
   { to: "/professor/assignments", label: "Assignments", icon: ChatIcon },
+  { to: "/professor/disputes", label: "Disputes", icon: ChatIcon },
 ];
 
 export function Sidebar() {

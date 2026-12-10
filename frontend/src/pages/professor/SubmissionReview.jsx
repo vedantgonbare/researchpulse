@@ -11,6 +11,7 @@ export default function SubmissionReview() {
 
   const [submission, setSubmission] = useState(null);
   const [grade, setGrade] = useState(null);
+  const [dispute, setDispute] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -18,6 +19,12 @@ export default function SubmissionReview() {
   const [feedback, setFeedback] = useState("");
   const [submittingGrade, setSubmittingGrade] = useState(false);
   const [gradeError, setGradeError] = useState(null);
+
+  const [resolutionNote, setResolutionNote] = useState("");
+  const [newScore, setNewScore] = useState("");
+  const [newFeedback, setNewFeedback] = useState("");
+  const [resolving, setResolving] = useState(false);
+  const [resolveError, setResolveError] = useState(null);
 
   useEffect(() => {
     async function fetchAll() {
@@ -35,6 +42,16 @@ export default function SubmissionReview() {
         setGrade(g);
       } catch (err) {
         setGrade(null);
+      }
+
+      // Check whether this submission has an open dispute. Not an error
+      // if it doesn't — most submissions won't.
+      try {
+        const disputes = await apiRequest("/disputes", { token });
+        const match = disputes.find((d) => d.submission_id === Number(id));
+        setDispute(match || null);
+      } catch (err) {
+        setDispute(null);
       } finally {
         setLoading(false);
       }
@@ -51,16 +68,40 @@ export default function SubmissionReview() {
       const newGrade = await apiRequest(`/submissions/${id}/grade`, {
         method: "POST",
         token,
-        body: {
-          score: Number(score),
-          feedback: feedback || null,
-        },
+        body: { score: Number(score), feedback: feedback || null },
       });
       setGrade(newGrade);
     } catch (err) {
       setGradeError(err.message || "Could not submit grade.");
     } finally {
       setSubmittingGrade(false);
+    }
+  }
+
+  async function handleResolve(e) {
+    e.preventDefault();
+    setResolving(true);
+    setResolveError(null);
+
+    try {
+      await apiRequest(`/disputes/${dispute.id}/resolve`, {
+        method: "POST",
+        token,
+        body: {
+          resolution_note: resolutionNote,
+          new_score: newScore ? Number(newScore) : null,
+          new_feedback: newFeedback || null,
+        },
+      });
+      // The resolve endpoint returns the dispute, not the grade — refetch
+      // the grade directly so the screen reflects whatever actually changed.
+      const updatedGrade = await apiRequest(`/submissions/${id}/grade`, { token });
+      setGrade(updatedGrade);
+      setDispute(null);
+    } catch (err) {
+      setResolveError(err.message || "Could not resolve dispute.");
+    } finally {
+      setResolving(false);
     }
   }
 
@@ -103,6 +144,48 @@ export default function SubmissionReview() {
         <div className="bg-brand-surface rounded-xl p-4 shadow-sm">
           <p className="font-medium">{grade.score} / 100</p>
           {grade.feedback && <p className="text-brand-text-muted mt-2">{grade.feedback}</p>}
+
+          {dispute && (
+            <div className="mt-4 pt-4 border-t border-brand-border">
+              <p className="font-medium text-red-600 mb-1">Disputed</p>
+              <p className="text-brand-text-muted mb-4">{dispute.reason}</p>
+
+              <form onSubmit={handleResolve} className="flex flex-col gap-3 max-w-md">
+                <textarea
+                  required
+                  value={resolutionNote}
+                  onChange={(e) => setResolutionNote(e.target.value)}
+                  placeholder="Resolution note (required)"
+                  rows={3}
+                  className="rounded-xl border border-brand-border px-4 py-2 bg-brand-field"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={newScore}
+                  onChange={(e) => setNewScore(e.target.value)}
+                  placeholder="New score (optional — leave blank to keep original)"
+                  className="rounded-xl border border-brand-border px-4 py-2 bg-brand-field"
+                />
+                <textarea
+                  value={newFeedback}
+                  onChange={(e) => setNewFeedback(e.target.value)}
+                  placeholder="New feedback (optional)"
+                  rows={3}
+                  className="rounded-xl border border-brand-border px-4 py-2 bg-brand-field"
+                />
+                <button
+                  type="submit"
+                  disabled={resolving}
+                  className="rounded-xl bg-brand-blue text-white px-4 py-2 disabled:opacity-50 self-start"
+                >
+                  {resolving ? "Resolving…" : "Resolve dispute"}
+                </button>
+                {resolveError && <p className="text-red-600">{resolveError}</p>}
+              </form>
+            </div>
+          )}
         </div>
       ) : (
         <form onSubmit={handleGrade} className="flex flex-col gap-4 max-w-md">
