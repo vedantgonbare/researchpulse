@@ -8,7 +8,7 @@ from app.models.user import User, UserRole
 from app.models.invitation import Invitation, InviteStatus
 from app.schemas.invitation import InvitationCreate, InvitationResponse
 from app.services.email import send_invitation_email
-from app.schemas.user import StudentResponse
+from app.schemas.user import StudentResponse, ProfessorResponse
 
 router = APIRouter(prefix="/professors", tags=["Professors"])
 
@@ -72,3 +72,27 @@ def invite_student(
         print(f"Failed to send invitation email to {invite_data.student_email}: {e}")
 
     return invitation
+
+
+@router.get(
+    "/students/professor",
+    response_model=ProfessorResponse,
+    dependencies=[Depends(require_role(UserRole.student))],
+)
+def get_my_professor(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    A student's own professor info — the mirror of GET /professors/students.
+    404 if the student hasn't been linked to a professor yet (hasn't
+    accepted an invite), which is a real, expected state, not an error.
+    """
+    if current_user.professor_id is None:
+        raise HTTPException(status_code=404, detail="No professor linked yet")
+
+    professor = db.query(User).filter(User.id == current_user.professor_id).first()
+    if not professor:
+        raise HTTPException(status_code=404, detail="No professor linked yet")
+
+    return professor
