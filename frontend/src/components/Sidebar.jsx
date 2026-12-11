@@ -15,6 +15,7 @@ const studentNavItems = [
   { to: "/dashboard", label: "My Library", icon: LibraryIcon },
   { to: "/chat", label: "Research Chat", icon: ChatIcon },
   { to: "/digest", label: "Digest", icon: DigestIcon, badge: true },
+  { to: "/assignments", label: "Assignments", icon: ChatIcon },
 ];
 
 const professorNavItems = [
@@ -104,3 +105,5 @@ export function Sidebar() {
 }
 
 // ...icon functions unchanged, keep them exactly as they are
+
+

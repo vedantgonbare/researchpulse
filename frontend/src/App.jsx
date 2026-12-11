@@ -7,6 +7,7 @@ import PaperDetail from "./pages/PaperDetail";
 import DiscoverPapers from "./pages/DiscoverPapers";
 import ResearchChat from "./pages/ResearchChat";
 import Digest from "./pages/Digest";
+import StudentAssignments from "./pages/StudentAssignments";
 import ProfessorDashboard from "./pages/professor/ProfessorDashboard";
 import ProfessorAssignments from "./pages/professor/ProfessorAssignments";
 import { useAuth } from "./context/AuthContext";
@@ -64,6 +65,14 @@ function App() {
         element={
           <ProtectedRoute requiredRole="student">
             <Digest />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assignments"
+        element={
+          <ProtectedRoute requiredRole="student">
+            <StudentAssignments />
           </ProtectedRoute>
         }
       />
