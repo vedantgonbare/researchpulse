@@ -86,7 +86,7 @@ export default function ProfessorAssignments() {
 
   return (
     <PageShell>
-      <h1 className="text-xl font-semibold text-brand-navy mb-4">Create assignment</h1>
+      <h1 className="text-xl font-semibold text-brand-navy mb-6">Create assignment</h1>
 
       {students.length === 0 ? (
         <p className="text-brand-text-muted">
@@ -133,7 +133,13 @@ export default function ProfessorAssignments() {
       )}
 
       {result && (
-        <p className={result.type === "success" ? "text-green-600 mb-6" : "text-red-600 mb-6"}>
+        <p
+          className={
+            result.type === "success"
+              ? "text-status-read-text mb-6"
+              : "text-status-error-text mb-6"
+          }
+        >
           {result.text}
         </p>
       )}

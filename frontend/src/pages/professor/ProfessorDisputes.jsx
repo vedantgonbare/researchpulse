@@ -34,7 +34,7 @@ export default function ProfessorDisputes() {
 
   return (
     <PageShell>
-      <h1 className="text-xl font-semibold text-brand-navy mb-4">Open disputes</h1>
+      <h1 className="text-xl font-semibold text-brand-navy mb-6">Open disputes</h1>
 
       {disputes.length === 0 ? (
         <p className="text-brand-text-muted">No open disputes right now.</p>

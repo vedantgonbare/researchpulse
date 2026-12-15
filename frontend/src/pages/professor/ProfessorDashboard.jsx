@@ -59,7 +59,7 @@ export default function ProfessorDashboard() {
 
   return (
     <PageShell>
-      <h1 className="text-xl font-semibold text-brand-navy mb-4">My students</h1>
+      <h1 className="text-xl font-semibold text-brand-navy mb-6">My students</h1>
 
       <form onSubmit={handleInvite} className="flex gap-3 mb-6">
         <input
@@ -80,7 +80,13 @@ export default function ProfessorDashboard() {
       </form>
 
       {inviteResult && (
-        <p className={inviteResult.type === "success" ? "text-green-600 mb-4" : "text-red-600 mb-4"}>
+        <p
+          className={
+            inviteResult.type === "success"
+              ? "text-status-read-text mb-4"
+              : "text-status-error-text mb-4"
+          }
+        >
           {inviteResult.text}
         </p>
       )}
@@ -90,9 +96,12 @@ export default function ProfessorDashboard() {
       ) : (
         <ul className="space-y-2">
           {students.map((s) => (
-            <li key={s.id} className="bg-brand-surface rounded-xl p-4 shadow-sm flex justify-between">
-              <span>{s.username}</span>
-              <span className="text-brand-text-muted">{s.email}</span>
+            <li
+              key={s.id}
+              className="bg-brand-surface rounded-xl p-4 shadow-sm flex justify-between items-center"
+            >
+              <span className="font-medium">{s.username}</span>
+              <span className="text-brand-text-muted text-sm">{s.email}</span>
             </li>
           ))}
         </ul>

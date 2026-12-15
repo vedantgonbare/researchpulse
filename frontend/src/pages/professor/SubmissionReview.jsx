@@ -147,7 +147,7 @@ export default function SubmissionReview() {
 
           {dispute && (
             <div className="mt-4 pt-4 border-t border-brand-border">
-              <p className="font-medium text-red-600 mb-1">Disputed</p>
+              <p className="font-medium text-status-error-text mb-1">Disputed</p>
               <p className="text-brand-text-muted mb-4">{dispute.reason}</p>
 
               <form onSubmit={handleResolve} className="flex flex-col gap-3 max-w-md">
@@ -182,7 +182,7 @@ export default function SubmissionReview() {
                 >
                   {resolving ? "Resolving…" : "Resolve dispute"}
                 </button>
-                {resolveError && <p className="text-red-600">{resolveError}</p>}
+                {resolveError && <p className="text-status-error-text">{resolveError}</p>}
               </form>
             </div>
           )}
@@ -213,7 +213,7 @@ export default function SubmissionReview() {
           >
             {submittingGrade ? "Submitting…" : "Submit grade"}
           </button>
-          {gradeError && <p className="text-red-600">{gradeError}</p>}
+          {gradeError && <p className="text-status-error-text">{gradeError}</p>}
         </form>
       )}
     </PageShell>

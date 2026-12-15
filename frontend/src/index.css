@@ -17,6 +17,9 @@
   --color-status-unread-text: #C9630F;
   --color-status-read-bg: #DDF6EB;
   --color-status-read-text: #1A9E72;
+
+  --color-status-error-bg: #FDE8E8;
+  --color-status-error-text: #D92D20;
 }
 
 body {
