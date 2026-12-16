@@ -1,4 +1,4 @@
-  const BASE_URL = "http://localhost:8000"; // move to .env later (VITE_API_URL)
+  const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
   export async function apiRequest(path, { method = "GET", body, token } = {}) {
     const headers = { "Content-Type": "application/json" };
