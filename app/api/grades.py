@@ -104,6 +104,51 @@ def dispute_grade(
     }
 
 
+@router.get(
+    "/submissions/{submission_id}/dispute",
+    response_model=DisputeResponse,
+    dependencies=[Depends(require_role(UserRole.student))],
+)
+def get_submission_dispute(
+    submission_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Lets a student check whether their own submission's grade already
+    has a dispute on file — 404 means "no dispute yet", same semantic
+    as the grade-lookup 404, so the frontend can treat both the same way.
+    """
+    submission = (
+        db.query(Submission)
+        .join(Assignment)
+        .filter(Submission.id == submission_id, Assignment.student_id == current_user.id)
+        .first()
+    )
+    if not submission:
+        raise HTTPException(status_code=404, detail="Submission not found")
+
+    grade = db.query(Grade).filter(Grade.submission_id == submission_id).first()
+    if not grade:
+        raise HTTPException(status_code=404, detail="No dispute found")
+
+    dispute = db.query(GradeDispute).filter(GradeDispute.grade_id == grade.id).first()
+    if not dispute:
+        raise HTTPException(status_code=404, detail="No dispute found")
+
+    return {
+        "id": dispute.id,
+        "grade_id": dispute.grade_id,
+        "submission_id": submission_id,
+        "reason": dispute.reason,
+        "status": dispute.status,
+        "resolution_note": dispute.resolution_note,
+        "new_grade_id": dispute.new_grade_id,
+        "created_at": dispute.created_at,
+        "resolved_at": dispute.resolved_at,
+    }
+
+
 @router.post(
     "/disputes/{dispute_id}/resolve",
     response_model=DisputeResponse,
