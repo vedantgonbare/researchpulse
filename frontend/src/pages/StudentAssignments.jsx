@@ -22,9 +22,10 @@ export default function StudentAssignments() {
         const data = await apiRequest("/professors/students/professor", { token });
         setProfessor(data);
       } catch (err) {
-        // A 404 here means "not linked to a professor yet" — an expected
-        // state, not a failure. Only show a real error for anything else.
-        if (!err.message?.includes("No professor linked")) {
+        // A 404 means "not linked to a professor yet" — an expected state,
+        // not a failure. Checked by status, not message text, so this stays
+        // correct even if the backend's wording ever changes.
+        if (err.status !== 404) {
           setProfessorError(err.message || "Could not load your professor.");
         }
         setProfessor(null);
@@ -48,7 +49,7 @@ export default function StudentAssignments() {
 
   return (
     <PageShell>
-      <h1 className="text-xl font-semibold text-brand-navy mb-4">My Professor</h1>
+      <h1 className="text-xl font-semibold text-brand-navy mb-6">My Professor</h1>
 
       {professorLoading ? (
         <p className="text-brand-text-muted mb-8">Loading…</p>

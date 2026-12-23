@@ -178,7 +178,7 @@ function SearchField({ value, onChange }) {
 
 function StateMessage({ text, isError }) {
   return (
-    <div className={`text-sm font-medium ${isError ? "text-red-600" : "text-brand-text-muted"}`}>
+    <div className={`text-sm font-medium ${isError ? "text-status-error-text" : "text-brand-text-muted"}`}>
       {text}
     </div>
   );
