@@ -793,3 +793,94 @@ q9,How does federated learning train models without centralizing user data?,rag,
 1. **Keeping data on local devices:** It leaves the training data distributed on the mobile devices rather than logging it to a data center.
 2. **Aggregating local updates:** It learns a shared model by computing updates locally on the devices and then aggregating those locally-computed updates. 
 3. **Iterative model averaging:** It implements this decentralized approach using a practical method based on iterative model averaging.","Communication-Efficient Learning of Deep Networks from Decentralized Data; Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour; Recursive Multi-Agent Systems; A Unified Approach to Interpreting Model Predictions; Learning Active Subspaces and Discovering Important Features with Gaussian Radial Basis Functions Neural Networks",5,333.45,2026-11-16T07:16:11.102716+00:00
+q7,How are graph convolutional networks used for node classification?,baseline,"**Graph Convolutional Networks (GCNs)** are a powerful class of neural networks designed to work directly on graph-structured data. In the context of **node classification**, the goal is to predict the label or category of individual nodes (e.g., classifying a user in a social network as a ""bot"" or ""human,"" or categorizing a paper in a citation network by topic).
+
+Here is a step-by-step breakdown of how GCNs are used for node classification, from intuition to the mathematical process and training.
+
+---
+
+### 1. The Core Intuition: ""Neighborhood Aggregation""
+Traditional machine learning models classify a node based solely on its own features (e.g., a user's profile text). 
+
+A GCN operates on a fundamental principle: **A node's identity is shaped by its own features AND the features of its neighbors.** 
+* It borrows the concept of ""convolution"" from computer vision (where a pixel's new value depends on neighboring pixels) and applies it to irregularly structured graphs.
+* By passing messages between connected nodes, the network iteratively updates each node's representation using information from its neighborhood.
+
+---
+
+### 2. The GCN Layer Mechanism
+For any given layer in a GCN, a node undergoes three main steps: **Aggregate, Transform, and Activate.**
+
+1. **Aggregation (Gathering context):** The node pools feature vectors from its immediate neighbors (and itself).
+2. **Transformation (Learning patterns):** The aggregated features are multiplied by a learnable weight matrix ($W$).
+3. **Activation (Non-linearity):** The result is passed through a non-linear activation function (like ReLU).
+
+#### The Mathematical Formula:
+Thomas Kipf and Max Welling formulated the standard GCN layer update as:
+$$H^{(l+1)} = \sigma \left( \tilde{D}^{-\frac{1}{2}} \tilde{A} \tilde{D}^{-\frac{1}{2}} H^{(l)} W^{(l)} \right)$$
+
+Where:
+* **$H^{(l)}$**: The node feature representations at layer $l$ (with $H^{(0)}$ being the raw input features).
+* **$\tilde{A} = A + I$**: The adjacency matrix plus an identity matrix. This adds a ""self-loop"" so a node retains its own information while aggregating neighbor info.
+* **$\tilde{D}$**: The degree matrix (counts how many connections each node has).
+* **$\tilde{D}^{-\frac{1}{2}} \tilde{A} \tilde{D}^{-\frac{1}{2}}$**: A **normalization** trick. Without this, nodes with hundreds of connections would have massive feature vectors, dominating nodes with few connections.
+* **$W^{(l)}$**: The trainable weight matrix for that layer.
+* **$\sigma$**: Activation function (e.g., ReLU).
+
+---
+
+### 3. Architecture for Node Classification
+A typical GCN for node classification is surprisingly shallow (usually 2 to 3 layers) because graphs have ""small-world"" properties—after just a few hops, you cover most of the graph.
+
+```text
+[Input Features + Graph Structure] 
+               ↓
+        [GCN Layer 1]  → Aggregates 1-hop neighbors (Local context)
+               ↓
+        [GCN Layer 2]  → Aggregates 2-hop neighbors (Broader context)
+               ↓
+     [Dense Layer / Softmax] → Outputs class probabilities for each node
+```
+
+* **Layer 1 (1-hop):** Node $A$ learns about its direct neighbors.
+* **Layer 2 (2-hop):** Node $A$ now learns about its neighbors' neighbors.
+* **Output Layer:** The final feature dimension is reduced to $C$ (the number of target classes). A **Softmax** function is applied across the node's output vector to turn it into a probability distribution over the classes.
+
+---
+
+### 4. How the Model is Trained (Semi-Supervised)
+In real-world graphs, labeling nodes is expensive. Most node classification tasks are **semi-supervised**, meaning only a small fraction of nodes have labels (e.g., only 5% of users are verified as bots).
+
+1. **Forward Pass:** The GCN processes the *entire* graph structure and features for all nodes.
+2. **Loss Calculation:** The Cross-Entropy Loss is calculated **only on the labeled nodes**:
+   $$\mathcal{L} = -\sum_{i \in \text{Labeled Nodes}} \sum_{c=1}^C Y_{ic} \log(\hat{Y}_{ic})$$
+3. **Backpropagation:** Gradients flow backward through the shared weight matrices ($W$). Because the labeled nodes aggregated information from their unlabeled neighbors during the forward pass, **the model learns how to represent both labeled and unlabeled nodes.**
+
+---
+
+### 5. A Concrete Example: Citation Networks
+Imagine classifying academic papers (e.g., the famous **Cora dataset**):
+* **Nodes:** Papers.
+* **Edges:** Citation links (Paper A cites Paper B).
+* **Node Features:** A bag-of-words vector representing the presence of specific words in the abstract.
+* **Target Classes:** Subject areas (e.g., *Neural Networks, Rule Learning, Genetic Algorithms*).
+
+**How GCN solves it:**
+Suppose Paper X has a very short abstract with ambiguous words. A traditional text classifier might fail. However, Paper X cites five papers, and all five heavily feature the words ""gradient descent"" and ""backpropagation."" 
+
+When the GCN runs, Paper X aggregates the strong ""neural network"" signals from its neighbors. Even with weak initial features, the network easily classifies Paper X as *Neural Networks*.
+
+---
+
+### Advantages and Limitations
+
+* **Pros:**
+  * Jointly leverages node attributes and structural relationships.
+  * Extremely effective in semi-supervised settings with very few labels.
+  * Computationally efficient due to sparse matrix operations.
+
+* **Cons:**
+  * **Over-smoothing:** Stacking too many layers (e.g., >4) causes all node representations to converge and become indistinguishable.
+  * **Transductive nature (Vanilla GCN):** Standard GCNs require the whole graph to be in memory during training, making it hard to dynamically scale to massive graphs or infer on completely new, unseen nodes (though variants like **GraphSAGE** solve this).",,0,319.7,2026-12-27T15:35:21.844837+00:00
+q10,What are the main approaches to protein folding prediction?,rag,"There are no saved papers provided in your library, so I do not have enough information to answer this question.",,0,232.88,2026-12-27T15:39:14.740627+00:00
+q11,What are the best strategies for medieval castle siege warfare?,rag,"There are no saved papers in your library to reference, so I do not have enough information to answer your question.",,0,248.78,2026-12-27T15:43:23.544951+00:00
