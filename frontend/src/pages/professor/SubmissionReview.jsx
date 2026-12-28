@@ -41,17 +41,26 @@ export default function SubmissionReview() {
         const g = await apiRequest(`/submissions/${id}/grade`, { token });
         setGrade(g);
       } catch (err) {
+        // A 404 means "not graded yet" — expected, not a failure. Any
+        // other status is a real error and should stop the page here
+        // rather than silently proceeding as if nothing were wrong.
+        if (err.status !== 404) {
+          setError(err.message || "Could not load the grade for this submission.");
+          setLoading(false);
+          return;
+        }
         setGrade(null);
       }
 
-      // Check whether this submission has an open dispute. Not an error
-      // if it doesn't — most submissions won't.
+      // Check whether this submission has an open dispute. /disputes is a
+      // plain list endpoint — it never 404s for "no disputes," it just
+      // returns an empty list — so any failure here is a real error.
       try {
         const disputes = await apiRequest("/disputes", { token });
         const match = disputes.find((d) => d.submission_id === Number(id));
         setDispute(match || null);
       } catch (err) {
-        setDispute(null);
+        setError(err.message || "Could not load dispute information.");
       } finally {
         setLoading(false);
       }
